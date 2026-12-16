@@ -1,59 +1,101 @@
-# MoonMarket — مون مارکت
+# MoonMarket (Digi-Moon) — مون مارکت
 
-Persian (RTL) FMCG storefront built with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, **Framer Motion**, and **Zustand 5**. Bilingual UI copy is Persian-first with full RTL layout, Vazirmatn typography, and Slate (light) / Zinc (dark) dual-palette theming.
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![CI](https://github.com/amir-hdri/Digi-Moon/actions/workflows/ci.yml/badge.svg)](https://github.com/amir-hdri/Digi-Moon/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-## Quick start
+A modern, Persian-first (RTL) FMCG e-commerce storefront built with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, **Framer Motion**, and **Zustand 5**. Features full RTL layout, self-hosted Vazirmatn typography, Slate (light) / Zinc (dark) dual-palette theming, server-validated checkout, and a 5-tier quality verification suite.
+
+> **Live Demo:** [digi-moon.vercel.app](https://digi-moon.vercel.app)
+
+---
+
+## Features
+
+- **Persian-First RTL Storefront:** Native RTL layout, Persian digit/relative-time formatting (`timeAgoFa`), and self-hosted Vazirmatn fonts (Arabic + Latin subsets across 6 weights, preloaded for LCP).
+- **Dual-Palette Theming:** Smooth Slate (light) and Zinc (dark) themes with `prefers-reduced-motion` support via `MotionProvider`.
+- **End-to-End Shopping Flow:** Category browsing, debounced URL-synced search (`useTransition`), product detail pages, persistent cart, address/auth modals, and server-validated order placement (`POST /api/orders`).
+- **Engagement & Support:** Optimistic support messaging (`/messages`) with automatic rollback, automated acknowledgments, and an interactive notification center.
+- **Performance Engineering:** Off-screen animation pausing (`usePauseAnimationsOffscreen` via `IntersectionObserver`), font-gated splash early-exit, and `experimental.optimizePackageImports` for minimal hydration long tasks.
+
+---
+
+## Architecture & Project Structure
+
+```text
+Digi-Moon/
+├── src/
+│   ├── app/             # Next.js App Router pages & /api/* Route Handlers
+│   │   ├── api/         # branches, messages, newsletter, notifications, orders, threads
+│   │   └── vazirmatn.css
+│   ├── components/      # Layout, catalog, home sections, navigation, modals, UI primitives
+│   ├── stores/          # Persisted Zustand 5 stores (auth, cart, theme, toast, orders, messages)
+│   ├── hooks/           # useDealCountdown, useFocusTrap, usePauseAnimationsOffscreen
+│   ├── lib/             # Persian utilities, typed API client, engagement DAL, SVG packshots
+│   └── data/            # FMCG mock catalog & engagement seeds
+├── public/fonts/        # Self-hosted Vazirmatn webfont files
+├── tests/               # 5-tier E2E & verification suite (110 tests)
+├── design-system/       # Reference design tokens & source assets
+├── PROJECT.md           # Architecture, milestones, and interface contracts
+├── TEST_INFRA.md        # Test architecture documentation
+└── TEST_READY.md        # Latest verification status
+```
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Node.js** 20+ (22 LTS recommended)
+- **npm** 10+
+
+### Installation & Development
 
 ```bash
+git clone https://github.com/amir-hdri/Digi-Moon.git
+cd Digi-Moon
 npm install
-npm run dev      # development server (Turbopack)
-npm run build    # production build
-npm start        # serve production build
+npm run dev      # Development server with Turbopack (http://localhost:3000)
 ```
 
-## Quality gates
+### Production Build
 
 ```bash
-npm test         # 5-tier suite (110 tests, tiers 1-5)
-npm run lint
-npm run type-check
-npm run verify   # type-check + lint + test + build
+npm run build
+npm start
 ```
 
-See `TEST_INFRA.md` (test architecture) and `TEST_READY.md` (latest verification status).
+---
 
-## Project structure
+## Quality Gates & Testing
 
-- `src/app/` — routes: home, category, product, cart, search, profile, messages, notifications, branches, support; plus API Route Handlers under `src/app/api/` (branches, messages, newsletter, notifications, orders, threads)
-- `src/app/vazirmatn.css` — self-hosted Vazirmatn `@font-face` set (arabic + latin subsets × 6 weights, byte-identical files vendored from `@fontsource/vazirmatn`); `layout.tsx` preloads the LCP-critical arabic 400/700/900
-- `src/components/` — layout, catalog, home sections, navigation, notifications, messages, profile, auth/address modals, UI primitives
-- `src/stores/` — Zustand stores: auth, cart, theme, toast, messages, notifications, orders (persisted, post-mount rehydration via `StoreHydration`)
-- `src/lib/` — Persian utilities (`persian.ts`, incl. `timeAgoFa`), engagement DAL with validation (`engagement.ts`), typed API client (`api.ts`), inline SVG packshots (`product-images.ts`)
-- `src/data/` — FMCG mock catalog (`mock-data.ts`), engagement seeds (`engagement.ts`)
-- `src/hooks/` — `useDealCountdown` (wall-clock aligned), `useFocusTrap`, `usePauseAnimationsOffscreen` (pauses off-screen CSS/WAAPI animations via IntersectionObserver + `getAnimations({ subtree: true })`)
-- `tests/` — 5-tier opaque E2E suite + fixtures + harness (see `TEST_INFRA.md`)
-- `design-system/` — reverse-engineered reference assets (source material, not the live implementation)
-- `PROJECT.md` — architecture, milestones, interface contracts, code layout
-- `COMPREHENSIVE_REPORT.md` — original reverse-engineering report (Persian)
+```bash
+npm run type-check   # TypeScript strict check
+npm run lint         # ESLint check
+npm test             # 5-tier test suite (110 tests)
+npm run verify       # Full gate: type-check + lint + test + build
+```
 
-## Key behaviors
+See [TEST_INFRA.md](TEST_INFRA.md) and [TEST_READY.md](TEST_READY.md) for detailed test architecture and latest results.
 
-- Checkout places a real order through `POST /api/orders` (validated server-side) and persists it in `useOrderStore`; a notification is pushed to the notification center.
-- Support messaging (`/messages`) uses optimistic send with rollback plus an automated support acknowledgment.
-- Unknown product ids render the 404 page; empty categories render the empty state (no silent fallbacks).
-- Animations respect `prefers-reduced-motion` globally (`MotionProvider`).
+---
 
-## Performance
+## Deployment
 
-- `usePauseAnimationsOffscreen` pauses the home hero / festival ambient loops off-screen (measured on prod: 11 running → 1 when scrolled away, resumed on return).
-- Splash exits early once critical fonts + window load are ready (2 s brand minimum, 3.6 s cap) instead of a fixed 3.6 s.
-- Search commits the debounced `?q=` URL inside `useTransition` with a pending dim on the results grid.
-- `next.config.ts` sets `experimental.optimizePackageImports` (lucide-react, framer-motion, motion, zustand, clsx, tailwind-merge) to shorten hydration long tasks.
-- Vazirmatn is self-hosted (`public/fonts/vazirmatn`, `npm audit` clean via a `postcss: $postcss` override unifying Next's pinned 8.4.31 to 8.5.28).
+- Runs cleanly without required production secrets (uses built-in mock data with optional `api.dijimoon.ir` live API fallback).
+- Deployed to Vercel (`digi-moon.vercel.app`) via CLI:
 
-## Deployment notes
+```bash
+vercel deploy -y --no-wait --scope amir-hdri-projects
+vercel promote <preview-url> --scope amir-hdri-projects -y
+```
 
-- No production secrets are required; the app runs on mock data with an optional live API (`api.dijimoon.ir`) fallback.
-- Production: `https://digi-moon.vercel.app` (Vercel project `digi-moon`, scope `amir-hdri-projects`). Deploy flow is CLI-driven: `vercel deploy -y --no-wait --scope amir-hdri-projects` → wait for `● Ready` → `vercel promote <preview-url> --scope amir-hdri-projects -y`.
-- Note: Vercel Security Checkpoint intermittently challenges automated traffic (Lighthouse/Playwright), returning 403s on `?_rsc=` requests and skewing single lab runs (observed CLS 0.87 vs baseline 0.04). Human traffic is unaffected; treat isolated lab outliers accordingly.
-- Legacy note: `tests/m1_challenger_verification.mjs` targets the original electronics dataset and is not a release gate (see `TEST_READY.md` §6).
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
